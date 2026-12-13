@@ -1,0 +1,28 @@
+{
+  "name": "@innovation/card-sdk",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./tooling": {
+      "types": "./dist/tooling.d.ts",
+      "import": "./dist/tooling.js",
+      "default": "./dist/tooling.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && bun build src/index.ts --outfile dist/index.js --target bun --format esm --external @innovation/engine && bun build src/tooling.ts --outfile dist/tooling.js --target bun --format esm --external @innovation/engine && bun x tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "@innovation/engine": "^0.2.0"
+  }
+}

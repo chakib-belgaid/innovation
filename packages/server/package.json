@@ -1,0 +1,32 @@
+{
+  "name": "@innovation/server",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.js",
+      "default": "./dist/cli.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && bun build src/index.ts --outfile dist/index.js --target bun --format esm --external @innovation/engine --external hono --external bun:sqlite && bun build src/cli.ts --outfile dist/cli.js --target bun --format esm --external @innovation/engine --external hono --external bun:sqlite && bun x tsc -p tsconfig.build.json",
+    "start": "bun run dist/cli.js"
+  },
+  "dependencies": {
+    "hono": "^4.7.0"
+  },
+  "peerDependencies": {
+    "@innovation/engine": "^0.2.0"
+  }
+}
