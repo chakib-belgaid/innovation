@@ -12,6 +12,52 @@ This repository contains **zero card names, card text, or game-specific rule pac
 | `@innovation/card-sdk` | [`packages/card-sdk`](packages/card-sdk) | Sandbox-pure card-authoring SDK (`CardCtx`, selection helpers, implementation predicates, `CARD_SDK_CODE_HASH`) plus build-time hashing utilities (`@innovation/card-sdk/tooling`). |
 | `@innovation/server` | [`packages/server`](packages/server) | Authoritative Hono HTTP + SSE server with SQLite persistence, seat auth tokens, idempotent commands, restart rehydration, OpenAPI 3.1 spec (`GET /openapi.json`), and dynamic `PluginPack` loading. |
 
+## How Engine, Card Database, and Plugins Interact
+
+```mermaid
+flowchart TB
+  subgraph Build["Build Time — External Plugin Repo"]
+    CardDB[("External Card Database (private SQLite / JSON: names, text, art, metadata)")]
+    Export["Build-Time Export Script (strips names & text)"]
+    CardsJSON["Text-Free cards.json (id, age, color, icons, effect metadata)"]
+    SDK["@innovation/card-sdk (CardCtx, helpers, codeHash tooling)"]
+    PluginPkg["Built PluginPack / PluginModule (manifest, handlers, cards.json, configSchema, codeHash)"]
+
+    CardDB --> Export
+    Export --> CardsJSON
+    CardsJSON --> PluginPkg
+    SDK -->|"author handlers & syncPluginCodeHash"| PluginPkg
+  end
+
+  subgraph Runtime["Runtime — This Repo"]
+    Loader["@innovation/server Loader (PLUGIN_PACK / PLUGIN_MODULES)"]
+    Server["@innovation/server (Hono HTTP, SSE, seat auth, idempotency)"]
+    MatchDB[("Match SQLite DB (commands, open_resolutions, events, snapshots)")]
+    Engine["@innovation/engine (pure kernel: loadRuleset, submit, answer, project, redactEvent)"]
+
+    Loader -->|"PluginRegistry.fromPack()"| Server
+    Server <-->|"persist & rehydrate"| MatchDB
+    Server -->|"action / answer + ruleset"| Engine
+    Engine -->|"committed / pending / voided + redacted views"| Server
+  end
+
+  subgraph Clients["Clients — Web UI / Bot / CLI"]
+    ClientApp["Client App"]
+    UICatalog["Optional Client Text & Art Catalog (keyed by cardId & prompt key)"]
+    ClientApp -.->|"render names, text & art by cardId"| UICatalog
+  end
+
+  PluginPkg -->|"loaded via package.json exports"| Loader
+  CardDB -.->|"exports localized text & art"| UICatalog
+  ClientApp -->|"HTTP: POST /matches, /join, /commands, GET /matches/:id"| Server
+  Server -->|"SSE: snapshot, redacted events, resync"| ClientApp
+```
+
+1. **Card database → plugins (build time only):** Keep card names, rules text, and art in an external catalog. Export text-free structural `cards.json` into each plugin, author handlers with `@innovation/card-sdk`, and bind handler digests with `syncPluginCodeHash()` (`@innovation/card-sdk/tooling`). Neither `@innovation/engine` nor `@innovation/server` reads the card database at runtime.
+2. **Plugins → server (startup):** Build your external `PluginPack` (`createPluginPack()`) or `PluginModule` (`createPlugin()`) package and load it into `@innovation/server` via `PLUGIN_PACK` / `PLUGIN_MODULES` or `loadPluginPack()`.
+3. **Server → engine (per command):** `@innovation/server` handles seat auth, `commandId` idempotency, SQLite persistence, and SSE fan-out, delegating all rule execution and per-seat redaction to `@innovation/engine`'s pure kernel (`loadRuleset`, `validateAction`, `submit`, `answer`, `project`, `redactEvent`).
+4. **Clients ↔ server (+ optional UI catalog):** Clients send actions/answers over HTTP and receive redacted per-seat views and SSE events; human-readable card names, text, and localized prompt copy are resolved client-side by `cardId` and prompt key.
+
 ## Architecture Highlights
 
 - **Atomic action transactions:** One confirmed player action plus every `ctx.choose()` decision inside it resolves as a single all-or-nothing transaction. Mid-chain suspensions keep committed state untouched and re-run deterministically from the action start; any fault or budget exhaustion voids the chain cleanly.
