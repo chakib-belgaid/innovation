@@ -33,7 +33,7 @@ bun test
 
 ## Running the Server with External Plugins
 
-`@innovation/server` loads external built plugin packs or individual plugin modules via environment variables (strictly resolving `package.json` `exports["."]`, never raw `src/`):
+`@innovation/server` loads external built plugin packs or individual plugin modules via environment variables (strictly resolving `package.json` `exports["."]` — or `main` when `exports` is absent — never raw `src/`):
 
 ```bash
 # Load a multi-plugin pack (exports createPluginPack(): PluginPack)
