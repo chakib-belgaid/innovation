@@ -226,6 +226,12 @@ export function createApp(service: MatchService, options: CreateAppOptions = {})
     return c.json(replay, 200);
   });
 
+  app.get("/matches/:id/replay/frames", async (c) => {
+    const matchId = c.req.param("id");
+    const seat = service.authenticate(matchId, c.req.header("authorization"));
+    return c.json(await service.getReplayFrames(matchId, seat), 200);
+  });
+
   app.post("/matches/:id/push-subscriptions", async (c) => {
     const matchId = c.req.param("id");
     const seat = service.authenticate(matchId, c.req.header("authorization"));
