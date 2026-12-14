@@ -96,6 +96,12 @@ export function createApp(service: MatchService, options: CreateAppOptions = {})
     return c.json(snapshot, 200);
   });
 
+  app.get("/matches/:id/public", async (c) => {
+    const matchId = c.req.param("id");
+    service.authenticate(matchId, c.req.header("authorization"));
+    return c.json(await service.getPublicState(matchId), 200);
+  });
+
   app.post("/matches/:id/validate", async (c) => {
     const matchId = c.req.param("id");
     const seat = service.authenticate(matchId, c.req.header("authorization"));

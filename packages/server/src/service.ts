@@ -621,6 +621,25 @@ export class MatchService {
     });
   }
 
+  /**
+   * The spectator projection: only what every player can see, with no legal actions. Any seat
+   * of the match may read it, for example to show the table to someone who has no seat.
+   * `streamSeq` is the committed version, since a spectator has no seat stream.
+   */
+  async getPublicState(matchId: string): Promise<MatchSnapshotPayload> {
+    return this.lock.run(matchId, () => {
+      const loaded = this.loadMatchUnlocked(matchId);
+      const version = loaded.record.committed.version;
+      return {
+        version,
+        streamSeq: version,
+        view: matchView(loaded.ruleset, loaded.record, null, this.matchOptions),
+        legalActions: [],
+        resolution: null,
+      };
+    });
+  }
+
   async validateMatchAction(matchId: string, seat: Seat, input: unknown): Promise<ValidationResult> {
     if (!isPlainObject(input)) {
       throw new ServerError("INVALID_REQUEST", 400, { reason: "body_must_be_object" });
