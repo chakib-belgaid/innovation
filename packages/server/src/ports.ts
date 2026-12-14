@@ -463,6 +463,22 @@ export interface ReplayBundle {
   }>;
 }
 
+/** One position of a finished match: the opening (seq 0), or the position after command `seq`. */
+export interface ReplayFrame {
+  seq: number;
+  /** Who committed the command, or null for the opening. */
+  seat: Seat | null;
+  action: Action | null;
+  view: MatchView;
+}
+
+export interface ReplayFrames {
+  matchId: string;
+  viewer: Seat;
+  status: MatchStatus;
+  frames: ReplayFrame[];
+}
+
 export interface CreateMatchRecord {
   match: MatchRow;
   seatJoinCodeHashes: Record<Seat, string>;

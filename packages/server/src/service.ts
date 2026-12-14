@@ -50,6 +50,8 @@ import {
   type PluginRegistry,
   type PushSubscriptionRow,
   type ReplayBundle,
+  type ReplayFrame,
+  type ReplayFrames,
   type ResolutionCursor,
   type SeatEventDraft,
   type StoredSeatEvent,
@@ -295,9 +297,19 @@ export function verifyReplayBundle(
   registry: PluginRegistry,
   bundle: ReplayBundle,
   matchOptions: MatchOptions = {},
+  onStep?: ReplayStep,
 ): KernelState {
   const ruleset = registry.resolveStrict(bundle.plugins, bundle.preset, bundle.config, bundle.rulesetHash);
-  const state = replayCommands(ruleset, bundle.matchId, bundle.seats, bundle.seed, bundle.commands, matchOptions);
+  const step = onStep && ((state: KernelState, command?: ReplayCommand) => onStep(ruleset, state, command));
+  const state = replayCommands(
+    ruleset,
+    bundle.matchId,
+    bundle.seats,
+    bundle.seed,
+    bundle.commands,
+    matchOptions,
+    step,
+  );
   if (state.version !== bundle.version) {
     throw new ServerError("REPLAY_DRIFT", 500, { reason: "version_mismatch" });
   }
@@ -315,6 +327,10 @@ export function verifyReplayBundle(
   return state;
 }
 
+type ReplayCommand = ReplayBundle["commands"][number];
+/** Sees the opening state, then the state after each verified command, in order. */
+export type ReplayStep = (ruleset: Ruleset, state: KernelState, command?: ReplayCommand) => void;
+
 /** Recovery and finished replay must agree on every committed command. */
 function replayCommands(
   ruleset: Ruleset,
@@ -323,9 +339,11 @@ function replayCommands(
   seed: string,
   commands: ReplayBundle["commands"],
   matchOptions: MatchOptions,
+  onStep?: (state: KernelState, command?: ReplayCommand) => void,
 ): KernelState {
   const started = startMatch(ruleset, { matchId, seats, seed }, matchOptions);
   let state = started.match.committed;
+  onStep?.(state);
 
   for (let i = 0; i < commands.length; i++) {
     const cmd = commands[i]!;
@@ -350,6 +368,7 @@ function replayCommands(
       });
     }
     state = res.newState;
+    onStep?.(state, cmd);
   }
 
   return state;
@@ -1065,7 +1084,34 @@ export class MatchService {
    * immutable finished match data has been captured.
    */
   async getReplay(matchId: string, _seat: Seat): Promise<ReplayBundle> {
-    const bundle = await this.lock.run(matchId, () => {
+    const bundle = await this.captureReplay(matchId);
+    // Fail closed on ruleset or state-hash drift before serving replay (outside MatchLock).
+    verifyReplayBundle(this.registry, bundle, this.matchOptions);
+    return bundle;
+  }
+
+  /**
+   * Every position of a finished match as `seat` saw it, for watching the game back: the opening,
+   * then the position after each committed command. It is gated and verified like getReplay, and
+   * discloses no more than that bundle does.
+   */
+  async getReplayFrames(matchId: string, seat: Seat): Promise<ReplayFrames> {
+    const bundle = await this.captureReplay(matchId);
+    const frames: ReplayFrame[] = [];
+    verifyReplayBundle(this.registry, bundle, this.matchOptions, (ruleset, state, command) => {
+      frames.push({
+        seq: command?.seq ?? 0,
+        seat: command?.seat ?? null,
+        action: command?.action ?? null,
+        view: matchView(ruleset, { committed: state, open: null }, seat, this.matchOptions),
+      });
+    });
+    return { matchId: bundle.matchId, viewer: seat, status: bundle.status, frames };
+  }
+
+  /** Captures a finished match's immutable replay data under its MatchLock. */
+  private captureReplay(matchId: string): Promise<ReplayBundle> {
+    return this.lock.run(matchId, () => {
       const loaded = this.loadMatchUnlocked(matchId);
       if (!loaded.record.committed.status.finished) {
         throw new ServerError("MATCH_NOT_FINISHED", 409, { matchId });
@@ -1097,10 +1143,6 @@ export class MatchService {
         })),
       } satisfies ReplayBundle;
     });
-
-    // Fail closed on ruleset or state-hash drift before serving replay (outside MatchLock).
-    verifyReplayBundle(this.registry, bundle, this.matchOptions);
-    return bundle;
   }
 
   async addPushSubscription(matchId: string, seat: Seat, input: unknown): Promise<PushSubscriptionRow> {

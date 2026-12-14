@@ -282,6 +282,29 @@ export const OPENAPI_SPEC = {
           replayed: { type: "boolean" },
         },
       },
+      ReplayFrames: {
+        type: "object",
+        required: ["matchId", "viewer", "status", "frames"],
+        properties: {
+          matchId: { type: "string" },
+          viewer: { type: "string" },
+          status: { $ref: "#/components/schemas/MatchStatus" },
+          frames: {
+            type: "array",
+            description: "The opening (seq 0), then the position after each committed command, seen by viewer",
+            items: {
+              type: "object",
+              required: ["seq", "seat", "action", "view"],
+              properties: {
+                seq: { type: "integer", minimum: 0 },
+                seat: { type: ["string", "null"] },
+                action: { type: ["object", "null"], additionalProperties: true },
+                view: { $ref: "#/components/schemas/MatchView" },
+              },
+            },
+          },
+        },
+      },
       ReplayBundle: {
         type: "object",
         required: [
@@ -672,6 +695,40 @@ export const OPENAPI_SPEC = {
           },
           "409": {
             description: "MATCH_NOT_FINISHED (refused mid-game to protect secret seed)",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+          },
+          "500": {
+            description: "RULESET_MISMATCH or REPLAY_DRIFT",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+          },
+        },
+      },
+    },
+    "/matches/{id}/replay/frames": {
+      get: {
+        operationId: "getReplayFrames",
+        summary: "Participant-gated positions of a finished match, seen by the caller's seat, for watching it back",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ $ref: "#/components/parameters/matchId" }],
+        responses: {
+          "200": {
+            description: "The opening and the position after each committed command",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ReplayFrames" },
+              },
+            },
+          },
+          "401": {
+            description: "Unauthorized",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+          },
+          "403": {
+            description: "Forbidden (non-participant token)",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+          },
+          "409": {
+            description: "MATCH_NOT_FINISHED",
             content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
           },
           "500": {
