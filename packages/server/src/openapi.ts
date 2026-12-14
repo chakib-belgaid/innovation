@@ -519,6 +519,36 @@ export const OPENAPI_SPEC = {
         },
       },
     },
+    "/matches/{id}/public": {
+      get: {
+        operationId: "getPublicMatch",
+        summary: "Spectator view: only public information, no legal actions; any seat token of the match may read it",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ $ref: "#/components/parameters/matchId" }],
+        responses: {
+          "200": {
+            description: "Public match snapshot (view.viewer is null, legalActions is empty)",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/MatchSnapshotResponse" },
+              },
+            },
+          },
+          "401": {
+            description: "Missing or invalid Bearer token",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+          },
+          "403": {
+            description: "Token does not belong to this match",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+          },
+          "500": {
+            description: "RULESET_MISMATCH or server failure",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+          },
+        },
+      },
+    },
     "/matches/{id}/validate": {
       post: {
         operationId: "validateAction",
