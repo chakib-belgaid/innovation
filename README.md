@@ -1,6 +1,27 @@
-# Innovation Engine
+<p align="center">
+  <a href="https://innovation-w8lw.onrender.com/">
+    <img src="docs/assets/banner.webp" alt="Innovation Engine — Deterministic Card-Game Kernel, SDK, and Server" width="100%" />
+  </a>
+</p>
 
-A game-agnostic, deterministic card-game engine, card-authoring SDK, and authoritative HTTP + SSE + SQLite server written in TypeScript for [Bun](https://bun.sh/).
+<h1 align="center">Innovation Engine</h1>
+
+<p align="center">
+  A game-agnostic, deterministic card-game engine, card-authoring SDK, and authoritative HTTP + SSE + SQLite server written in TypeScript for <a href="https://bun.sh/">Bun</a>.
+</p>
+
+<p align="center">
+  <a href="https://innovation-w8lw.onrender.com/">
+    <img src="https://img.shields.io/badge/▶_Play_Online-innovation--w8lw.onrender.com-e7c873?style=for-the-badge&labelColor=131728" alt="Play Online" />
+  </a>
+  <a href="https://github.com/innovation-gift">
+    <img src="https://img.shields.io/badge/Org-innovation--gift-4474a8?style=for-the-badge&labelColor=131728" alt="innovation-gift organization" />
+  </a>
+  <img src="https://img.shields.io/badge/Runtime-Bun_%2B_TypeScript-3e8e68?style=for-the-badge&labelColor=131728" alt="Bun and TypeScript" />
+</p>
+
+> [!NOTE]
+> **Unofficial hobby project:** This is a personal, non-commercial hobby project and is **not affiliated in any way with Asmadi Games**, Carl Chudyk, or Board Game Arena.
 
 This repository contains **zero card names, card text, or game-specific rule packs**. Game rules, card sets, and expansions live in external plugin packages loaded at runtime through the typed `PluginModule` / `PluginPack` contract.
 
@@ -120,3 +141,17 @@ const running = await startHttpServer({ port: 3000, dbPath: "./matches.sqlite", 
 - [Plugin Author Guide](docs/plugin-author-guide.md) — full manifest, visibility, interception, config, and `CardCtx` contract (verified by automated tests).
 - [Architecture Overview](docs/architecture/overview.md) — kernel execution model, conflict resolution, server persistence/SSE protocol, and sandbox boundary.
 - [QuickJS Sandbox Spike Report](docs/reports/phase5-quickjs-spike.md) — reproducible Go/No-Go benchmark (`scripts/spike-quickjs.ts`) explaining why the guest VM runtime is currently parked.
+
+## Innovation Gift Ecosystem
+
+Part of the [**`innovation-gift`**](https://github.com/innovation-gift) open-source fan ecosystem — [**Play Online**](https://innovation-w8lw.onrender.com/).
+
+- [**`innovation-client`**](https://github.com/innovation-gift/innovation-client) — Browser tabletop UI (React, Bun, SSE, Web Audio, layered themes)
+- [**`innovation-plugins`**](https://github.com/innovation-gift/innovation-plugins) — Base + 5 expansion ruleset plugins (`@innovation/card-sdk`)
+- [**`innobot`**](https://github.com/innovation-gift/innobot) — PPO self-play RL harness and ONNX neural bot
+- [**`innovation-online`**](https://github.com/innovation-gift/innovation-online) — Docker, Render, and Neon PostgreSQL hosting stack
+- [**`innovation-player`**](https://github.com/innovation-gift/innovation-player) — Python CLI client and bot party simulator
+
+## Disclaimer
+
+**Unofficial hobby project — not affiliated with Asmadi Games.** _Innovation_ and _Innovation Ultimate_ are designed by Carl Chudyk and published by Asmadi Games. This repository is a personal, independent, non-commercial hobby project and is **not affiliated in any way with, sponsored by, or endorsed by Asmadi Games**, Carl Chudyk, Board Game Arena, or any other rights holder. Game rules, card names and related trademarks belong to their owners. The card database and artwork (`objects/`) are not distributed here. If you hold rights to this material and want something removed, [open an issue](../../issues) and it will be taken down.
