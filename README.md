@@ -20,6 +20,9 @@
   <img src="https://img.shields.io/badge/Runtime-Bun_%2B_TypeScript-3e8e68?style=for-the-badge&labelColor=131728" alt="Bun and TypeScript" />
 </p>
 
+> [!NOTE]
+> **Unofficial hobby project:** This is a personal, non-commercial hobby project and is **not affiliated in any way with Asmadi Games**, Carl Chudyk, or Board Game Arena.
+
 This repository contains **zero card names, card text, or game-specific rule packs**. Game rules, card sets, and expansions live in external plugin packages loaded at runtime through the typed `PluginModule` / `PluginPack` contract.
 
 ## Packages
@@ -151,4 +154,4 @@ Part of the [**`innovation-gift`**](https://github.com/innovation-gift) open-sou
 
 ## Disclaimer
 
-**Unofficial fan project.** _Innovation_ and _Innovation Ultimate_ are designed by Carl Chudyk and published by Asmadi Games. This repository is an independent, non-commercial project with no affiliation with, sponsorship by, or endorsement from Asmadi Games, Carl Chudyk, Board Game Arena, or any other rights holder. Game rules, card names and related trademarks belong to their owners. The card database and artwork (`objects/`) are not distributed here. If you hold rights to this material and want something removed, [open an issue](../../issues) and it will be taken down.
+**Unofficial hobby project — not affiliated with Asmadi Games.** _Innovation_ and _Innovation Ultimate_ are designed by Carl Chudyk and published by Asmadi Games. This repository is a personal, independent, non-commercial hobby project and is **not affiliated in any way with, sponsored by, or endorsed by Asmadi Games**, Carl Chudyk, Board Game Arena, or any other rights holder. Game rules, card names and related trademarks belong to their owners. The card database and artwork (`objects/`) are not distributed here. If you hold rights to this material and want something removed, [open an issue](../../issues) and it will be taken down.
