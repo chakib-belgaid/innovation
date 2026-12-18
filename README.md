@@ -120,3 +120,7 @@ const running = await startHttpServer({ port: 3000, dbPath: "./matches.sqlite", 
 - [Plugin Author Guide](docs/plugin-author-guide.md) — full manifest, visibility, interception, config, and `CardCtx` contract (verified by automated tests).
 - [Architecture Overview](docs/architecture/overview.md) — kernel execution model, conflict resolution, server persistence/SSE protocol, and sandbox boundary.
 - [QuickJS Sandbox Spike Report](docs/reports/phase5-quickjs-spike.md) — reproducible Go/No-Go benchmark (`scripts/spike-quickjs.ts`) explaining why the guest VM runtime is currently parked.
+
+## Disclaimer
+
+**Unofficial fan project.** _Innovation_ and _Innovation Ultimate_ are designed by Carl Chudyk and published by Asmadi Games. This repository is an independent, non-commercial project with no affiliation with, sponsorship by, or endorsement from Asmadi Games, Carl Chudyk, Board Game Arena, or any other rights holder. Game rules, card names and related trademarks belong to their owners. The card database and artwork (`objects/`) are not distributed here. If you hold rights to this material and want something removed, [open an issue](../../issues) and it will be taken down.
